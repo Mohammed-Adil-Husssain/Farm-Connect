@@ -241,7 +241,10 @@ export class MemStorage implements IStorage {
   async updateFarmer(id: string, updates: Partial<InsertFarmer>): Promise<Farmer | undefined> {
     const existing = this.farmersMap.get(id);
     if (!existing) return undefined;
-    const updated = { ...existing, ...updates };
+    const updated: Farmer = {
+      ...existing,
+      ...Object.fromEntries(Object.entries(updates).filter(([, v]) => v !== undefined)),
+    };
     this.farmersMap.set(id, updated);
     return updated;
   }
@@ -268,7 +271,10 @@ export class MemStorage implements IStorage {
   async updateProduce(id: string, updates: Partial<InsertProduce>): Promise<Produce | undefined> {
     const existing = this.produceMap.get(id);
     if (!existing) return undefined;
-    const updated = { ...existing, ...updates };
+    const updated: Produce = {
+      ...existing,
+      ...Object.fromEntries(Object.entries(updates).filter(([, v]) => v !== undefined)),
+    };
     this.produceMap.set(id, updated);
     return updated;
   }
