@@ -8,6 +8,23 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const parsed = insertUserSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid input", errors: parsed.error.flatten() });
+      }
+      const existing = await storage.getUserByUsername(parsed.data.username);
+      if (existing) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+      const user = await storage.createUser(parsed.data);
+      return res.status(201).json({ user: { id: user.id, username: user.username, role: user.role } });
+    } catch (error) {
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post("/api/auth/login", async (req, res) => {
     try {
       const parsed = loginSchema.safeParse(req.body);
