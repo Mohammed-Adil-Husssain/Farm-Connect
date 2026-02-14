@@ -1,25 +1,28 @@
-import type { Express } from "express";
-import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { insertFarmerSchema, insertProduceSchema, insertContactSchema, loginSchema } from "@shared/schema";
+import express from "express";
+import { createServer, Server } from "http";
+import { storage } from "./storage.js";
+import { insertFarmerSchema, insertProduceSchema, insertContactSchema, loginSchema } from "../shared/schema.js";
 
-export async function registerRoutes(
-  httpServer: Server,
-  app: Express
-): Promise<Server> {
+export async function registerRoutes(httpServer, app) {
 
   app.post("/api/auth/register", async (req, res) => {
     try {
       const parsed = insertUserSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid input", errors: parsed.error.flatten() });
+        return res
+          .status(400)
+          .json({ message: "Invalid input", errors: parsed.error.flatten() });
       }
+
       const existing = await storage.getUserByUsername(parsed.data.username);
       if (existing) {
         return res.status(400).json({ message: "Username already exists" });
       }
+
       const user = await storage.createUser(parsed.data);
-      return res.status(201).json({ user: { id: user.id, username: user.username, role: user.role } });
+      return res
+        .status(201)
+        .json({ user: { id: user.id, username: user.username, role: user.role } });
     } catch (error) {
       return res.status(500).json({ message: "Internal server error" });
     }
@@ -29,13 +32,19 @@ export async function registerRoutes(
     try {
       const parsed = loginSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid input", errors: parsed.error.flatten() });
+        return res
+          .status(400)
+          .json({ message: "Invalid input", errors: parsed.error.flatten() });
       }
+
       const user = await storage.getUserByUsername(parsed.data.username);
       if (!user || user.password !== parsed.data.password) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
-      return res.json({ user: { id: user.id, username: user.username, role: user.role } });
+
+      return res.json({
+        user: { id: user.id, username: user.username, role: user.role },
+      });
     } catch (error) {
       return res.status(500).json({ message: "Internal server error" });
     }
@@ -58,8 +67,11 @@ export async function registerRoutes(
     try {
       const parsed = insertFarmerSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid input", errors: parsed.error.flatten() });
+        return res
+          .status(400)
+          .json({ message: "Invalid input", errors: parsed.error.flatten() });
       }
+
       const farmer = await storage.createFarmer(parsed.data);
       return res.status(201).json(farmer);
     } catch (error) {
@@ -71,10 +83,15 @@ export async function registerRoutes(
     try {
       const partial = insertFarmerSchema.partial().safeParse(req.body);
       if (!partial.success) {
-        return res.status(400).json({ message: "Invalid input", errors: partial.error.flatten() });
+        return res
+          .status(400)
+          .json({ message: "Invalid input", errors: partial.error.flatten() });
       }
+
       const updated = await storage.updateFarmer(req.params.id, partial.data);
-      if (!updated) return res.status(404).json({ message: "Farmer not found" });
+      if (!updated)
+        return res.status(404).json({ message: "Farmer not found" });
+
       return res.json(updated);
     } catch (error) {
       return res.status(500).json({ message: "Failed to update farmer" });
@@ -84,7 +101,9 @@ export async function registerRoutes(
   app.delete("/api/farmers/:id", async (req, res) => {
     try {
       const deleted = await storage.deleteFarmer(req.params.id);
-      if (!deleted) return res.status(404).json({ message: "Farmer not found" });
+      if (!deleted)
+        return res.status(404).json({ message: "Farmer not found" });
+
       return res.json({ message: "Farmer deleted" });
     } catch (error) {
       return res.status(500).json({ message: "Failed to delete farmer" });
@@ -104,8 +123,11 @@ export async function registerRoutes(
     try {
       const parsed = insertProduceSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid input", errors: parsed.error.flatten() });
+        return res
+          .status(400)
+          .json({ message: "Invalid input", errors: parsed.error.flatten() });
       }
+
       const item = await storage.createProduce(parsed.data);
       return res.status(201).json(item);
     } catch (error) {
@@ -117,10 +139,15 @@ export async function registerRoutes(
     try {
       const partial = insertProduceSchema.partial().safeParse(req.body);
       if (!partial.success) {
-        return res.status(400).json({ message: "Invalid input", errors: partial.error.flatten() });
+        return res
+          .status(400)
+          .json({ message: "Invalid input", errors: partial.error.flatten() });
       }
+
       const updated = await storage.updateProduce(req.params.id, partial.data);
-      if (!updated) return res.status(404).json({ message: "Produce not found" });
+      if (!updated)
+        return res.status(404).json({ message: "Produce not found" });
+
       return res.json(updated);
     } catch (error) {
       return res.status(500).json({ message: "Failed to update produce" });
@@ -130,7 +157,9 @@ export async function registerRoutes(
   app.delete("/api/produce/:id", async (req, res) => {
     try {
       const deleted = await storage.deleteProduce(req.params.id);
-      if (!deleted) return res.status(404).json({ message: "Produce not found" });
+      if (!deleted)
+        return res.status(404).json({ message: "Produce not found" });
+
       return res.json({ message: "Produce deleted" });
     } catch (error) {
       return res.status(500).json({ message: "Failed to delete produce" });
@@ -150,8 +179,11 @@ export async function registerRoutes(
     try {
       const parsed = insertContactSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ message: "Invalid input", errors: parsed.error.flatten() });
+        return res
+          .status(400)
+          .json({ message: "Invalid input", errors: parsed.error.flatten() });
       }
+
       const contact = await storage.createContact(parsed.data);
       return res.status(201).json(contact);
     } catch (error) {
@@ -162,7 +194,9 @@ export async function registerRoutes(
   app.delete("/api/contacts/:id", async (req, res) => {
     try {
       const deleted = await storage.deleteContact(req.params.id);
-      if (!deleted) return res.status(404).json({ message: "Contact not found" });
+      if (!deleted)
+        return res.status(404).json({ message: "Contact not found" });
+
       return res.json({ message: "Contact deleted" });
     } catch (error) {
       return res.status(500).json({ message: "Failed to delete contact" });
@@ -171,3 +205,4 @@ export async function registerRoutes(
 
   return httpServer;
 }
+

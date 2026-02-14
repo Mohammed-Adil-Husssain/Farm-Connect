@@ -21,11 +21,11 @@ FarmConnect is a React Progressive Web App that connects local farmers with cust
 - **PWA**: manifest.json configured for installable web app
 
 ### Key Files
-- `client/src/App.tsx` - Main app with sidebar layout and routing
+- `client/src/App.jsx` - Main app with sidebar layout and routing
 - `client/src/pages/` - All 5 page components
-- `client/src/components/login-dialog.tsx` - Reusable auth dialog
-- `client/src/lib/auth-context.tsx` - Authentication state management
-- `client/src/lib/theme-provider.tsx` - Dark/light mode
+- `client/src/components/login-dialog.jsx` - Reusable auth dialog
+- `client/src/lib/auth-context.jsx` - Authentication state management
+- `client/src/lib/theme-provider.jsx` - Dark/light mode
 - `server/routes.ts` - API endpoints
 - `server/storage.ts` - In-memory data storage with seed data
 - `shared/schema.ts` - Data models and validation schemas

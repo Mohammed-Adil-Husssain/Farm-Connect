@@ -40,7 +40,7 @@ import { useToast } from "@/hooks/use-toast";
 import { LoginDialog } from "@/components/login-dialog";
 import { useAuth } from "@/lib/auth-context";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { insertFarmerSchema, insertProduceSchema, type Farmer, type Produce, type Contact } from "@shared/schema";
+import { insertFarmerSchema, insertProduceSchema, Farmer, Produce, Contact } from "@shared/schema";
 import { z } from "zod";
 
 const farmerFormSchema = insertFarmerSchema.extend({
@@ -75,7 +75,7 @@ function AddFarmerDialog() {
   });
 
   const mutation = useMutation({
-    mutationFn: async (data: z.infer<typeof farmerFormSchema>) => {
+    mutationFn: async (data) => {
       const res = await apiRequest("POST", "/api/farmers", data);
       return res.json();
     },
@@ -132,7 +132,7 @@ function AddFarmerDialog() {
   );
 }
 
-function AddProduceDialog({ farmers }: { farmers: Farmer[] }) {
+function AddProduceDialog({ farmers }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const form = useForm({
@@ -145,7 +145,7 @@ function AddProduceDialog({ farmers }: { farmers: Farmer[] }) {
   });
 
   const mutation = useMutation({
-    mutationFn: async (data: z.infer<typeof produceFormSchema>) => {
+    mutationFn: async (data) => {
       const res = await apiRequest("POST", "/api/produce", data);
       return res.json();
     },
@@ -219,12 +219,12 @@ export default function Admin() {
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
 
-  const { data: farmers, isLoading: farmersLoading } = useQuery<Farmer[]>({ queryKey: ["/api/farmers"] });
-  const { data: produceItems, isLoading: produceLoading } = useQuery<Produce[]>({ queryKey: ["/api/produce"] });
-  const { data: contactMessages, isLoading: contactsLoading } = useQuery<Contact[]>({ queryKey: ["/api/contacts"] });
+  const { data: farmers, isLoading: farmersLoading } = useQuery({ queryKey: ["/api/farmers"] });
+  const { data: produceItems, isLoading: produceLoading } = useQuery({ queryKey: ["/api/produce"] });
+  const { data: contactMessages, isLoading: contactsLoading } = useQuery({ queryKey: ["/api/contacts"] });
 
   const deleteFarmerMutation = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (id) => {
       await apiRequest("DELETE", `/api/farmers/${id}`);
     },
     onSuccess: () => {
@@ -234,7 +234,7 @@ export default function Admin() {
   });
 
   const deleteProduceMutation = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (id) => {
       await apiRequest("DELETE", `/api/produce/${id}`);
     },
     onSuccess: () => {
@@ -244,7 +244,7 @@ export default function Admin() {
   });
 
   const deleteContactMutation = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (id) => {
       await apiRequest("DELETE", `/api/contacts/${id}`);
     },
     onSuccess: () => {

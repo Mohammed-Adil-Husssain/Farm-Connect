@@ -26,23 +26,18 @@ import {
 } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth-context";
-import { insertUserSchema, loginSchema, type LoginData } from "@shared/schema";
+import { insertUserSchema, loginSchema, } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
-interface LoginDialogProps {
-  trigger?: React.ReactNode;
-  title?: string;
-  description?: string;
-}
 
-export function LoginDialog({ trigger, title = "Sign In", description = "Enter your credentials to access this section" }: LoginDialogProps) {
+export function LoginDialog({ trigger, title = "Sign In", description = "Enter your credentials to access this section" }) {
   const [open, setOpen] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { login, isAuthenticated, user, logout } = useAuth();
   const { toast } = useToast();
 
-  const loginForm = useForm<LoginData>({
+  const loginForm = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { username: "", password: "" },
   });
@@ -52,7 +47,7 @@ export function LoginDialog({ trigger, title = "Sign In", description = "Enter y
     defaultValues: { username: "", password: "", role: "customer" },
   });
 
-  const onLoginSubmit = async (data: LoginData) => {
+  const onLoginSubmit = async (data) => {
     const success = await login(data.username, data.password);
     if (success) {
       toast({ title: "Welcome back!", description: "You have signed in successfully." });
@@ -63,7 +58,7 @@ export function LoginDialog({ trigger, title = "Sign In", description = "Enter y
     }
   };
 
-  const onRegisterSubmit = async (data: any) => {
+  const onRegisterSubmit = async (data) => {
     try {
       const res = await apiRequest("POST", "/api/auth/register", data);
       if (res.ok) {
@@ -71,7 +66,7 @@ export function LoginDialog({ trigger, title = "Sign In", description = "Enter y
         setIsRegistering(false);
         registerForm.reset();
       }
-    } catch (err: any) {
+    } catch (err) {
       toast({ title: "Registration failed", description: err.message || "Something went wrong.", variant: "destructive" });
     }
   };

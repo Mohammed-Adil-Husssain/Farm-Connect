@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { LoginDialog } from "@/components/login-dialog";
 import { useAuth } from "@/lib/auth-context";
-import type { Farmer } from "@shared/schema";
+import { Farmer } from "@shared/schema";
 
 function FarmerCardSkeleton() {
   return (
@@ -33,7 +33,7 @@ export default function Farmers() {
   const { isAuthenticated } = useAuth();
   const [search, setSearch] = useState("");
 
-  const { data: farmers, isLoading } = useQuery<Farmer[]>({
+  const { data: farmers, isLoading } = useQuery({
     queryKey: ["/api/farmers"],
   });
 

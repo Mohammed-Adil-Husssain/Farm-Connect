@@ -16,9 +16,6 @@ export const insertUserSchema = createInsertSchema(users).pick({
   role: true,
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
-
 export const farmers = pgTable("farmers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
@@ -31,8 +28,6 @@ export const farmers = pgTable("farmers", {
 });
 
 export const insertFarmerSchema = createInsertSchema(farmers).omit({ id: true });
-export type InsertFarmer = z.infer<typeof insertFarmerSchema>;
-export type Farmer = typeof farmers.$inferSelect;
 
 export const produce = pgTable("produce", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -48,8 +43,7 @@ export const produce = pgTable("produce", {
 });
 
 export const insertProduceSchema = createInsertSchema(produce).omit({ id: true });
-export type InsertProduce = z.infer<typeof insertProduceSchema>;
-export type Produce = typeof produce.$inferSelect;
+
 
 export const contacts = pgTable("contacts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -60,12 +54,8 @@ export const contacts = pgTable("contacts", {
 });
 
 export const insertContactSchema = createInsertSchema(contacts).omit({ id: true });
-export type InsertContact = z.infer<typeof insertContactSchema>;
-export type Contact = typeof contacts.$inferSelect;
 
 export const loginSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
-
-export type LoginData = z.infer<typeof loginSchema>;

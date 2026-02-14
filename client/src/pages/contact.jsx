@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { LoginDialog } from "@/components/login-dialog";
 import { useAuth } from "@/lib/auth-context";
 import { apiRequest } from "@/lib/queryClient";
-import { insertContactSchema, type InsertContact } from "@shared/schema";
+import { insertContactSchema, InsertContact } from "@shared/schema";
 import { z } from "zod";
 
 const contactFormSchema = insertContactSchema.extend({
@@ -67,7 +67,7 @@ export default function Contact() {
   });
 
   const mutation = useMutation({
-    mutationFn: async (data: InsertContact) => {
+    mutationFn: async (data) => {
       const res = await apiRequest("POST", "/api/contacts", data);
       return res.json();
     },

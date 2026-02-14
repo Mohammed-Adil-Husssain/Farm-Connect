@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import { LoginDialog } from "@/components/login-dialog";
 import { useAuth } from "@/lib/auth-context";
-import type { Produce } from "@shared/schema";
+import { Produce } from "@shared/schema";
 
 function ProduceSkeleton() {
   return (
@@ -37,7 +37,7 @@ export default function Customers() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
 
-  const { data: produceItems, isLoading } = useQuery<Produce[]>({
+  const { data: produceItems, isLoading } = useQuery({
     queryKey: ["/api/produce"],
   });
 
